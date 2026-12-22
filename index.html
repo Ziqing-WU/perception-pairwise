@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Guess the areas</title>
-<meta name="claude:search" content="A two-step estimation game. Players split 100 points across five circles by area, then compare the circles two at a time, and see which method came closer to the true sizes. Teaches pairwise comparison and the analytic hierarchy process (AHP), with a consistency ratio. Yellow page with large violet circles.">
+<meta name="claude:search" content="A two-step estimation game. Players estimate the areas of five circles in two ways, all at once and two at a time, and see which came closer to the true areas. Teaches the difference between direct estimates and pairwise comparison, with a consistency ratio. Yellow page with large violet circles.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffd84d,#1d1533);--ink:light-dark(#22143f,#f6f0ff);--dot:light-dark(#5b2fc4,#ffd84d);--panel:light-dark(#fff,#2c2149);--hot:light-dark(#b3123f,#ff9db4)}
@@ -27,17 +27,17 @@ table{width:100%;border-collapse:collapse;margin-bottom:16px}td,th{padding:8px 4
 [hidden]{display:none!important}
 </style></head><body><main>
 <h1>Guess the areas</h1>
-<p id="intro">Estimate how big five circles are, first all at once, then two at a time. Which way gets you closer?</p>
+<p id="intro">You will estimate the areas of five circles in two different ways. At the end, you will see which way came closer to the true areas.</p>
 <svg id="all" viewBox="0 0 680 150" role="img" aria-label="Five circles of different sizes, labelled A to E"></svg>
-<section id="s1"><h2>Step 1. Split 100 points by area</h2><p>The bigger the area, the more points it gets.</p>
-<div class="in" id="inputs"></div><div class="row"><strong id="tot">Total 0 / 100</strong><button id="go">Continue to pairs</button></div><p id="err" aria-live="polite"></p></section>
-<section id="s2" hidden><h2 id="prog">Step 2</h2><p>Drag towards the circle with the bigger area.</p>
+<section id="s1"><h2>Method 1 · All at once</h2><p>Look at all five circles together and share 100 points between them according to their area. A circle twice as big as another should get twice as many points.</p>
+<div class="in" id="inputs"></div><div class="row"><strong id="tot">Total 0 / 100</strong><button id="go">Go to method 2</button></div><p id="err" aria-live="polite"></p></section>
+<section id="s2" hidden><h2 id="prog">Method 2 · Two at a time</h2><p>Compare only these two circles. Move the slider towards the bigger one, and further for a bigger difference. At the end, your 10 answers will be combined into shares of 100.</p>
 <svg id="pair" viewBox="0 0 480 140" role="img"></svg><label id="say" for="sl" aria-live="polite"></label>
 <input type="range" id="sl" min="-16" max="16" step="1" value="0"><div class="row"><button class="q" id="back">Back</button><button id="next">Next pair</button></div></section>
 <section id="s3" hidden><h2 id="verdict" tabindex="-1"></h2>
-<div class="sc"><div><b id="e1"></b><span>average error, points</span></div><div><b id="e2"></b><span>average error, pairs</span></div><div><b id="cr"></b><span>consistency ratio</span></div></div>
-<table><thead><tr><th>Circle</th><th>True</th><th>Points</th><th>Pairs</th></tr></thead><tbody id="tb"></tbody></table>
-<p>All figures are shares of the total area, in percent. A consistency ratio of 0.10 or less is usually considered acceptable.</p><button id="again">Start again</button></section>
+<div class="sc"><div><b id="e1"></b><span>Method 1 average error</span></div><div><b id="e2"></b><span>Method 2 average error</span></div><div><b id="cr"></b><span>consistency ratio</span></div></div>
+<table><thead><tr><th>Circle</th><th>True area</th><th>Method 1</th><th>Method 2</th></tr></thead><tbody id="tb"></tbody></table>
+<p>All values are shares of the total area, out of 100. The average error is the average gap between your estimate and the true area. The consistency ratio shows how much your 10 answers contradict each other, and 0.10 or less is usually considered acceptable.</p><button id="again">Start again</button></section>
 </main><script>{
 const $=i=>document.getElementById(i),N=[...'ABCDE'],T=[36,8,25,12,19],R=T.map(t=>9*Math.sqrt(t)),X=[80,205,325,450,580];
 const P=[[0,1],[2,3],[4,0],[1,2],[3,4],[0,2],[1,3],[2,4],[3,0],[4,1]];
@@ -53,11 +53,11 @@ function results(){
  let w=N.map(()=>.2),L=5;for(let t=0;t<200;t++){const y=A.map(r=>r.reduce((s,x,j)=>s+x*w[j],0));L=y.reduce((a,b)=>a+b,0);w=y.map(x=>x/L)}
  const d=S.D.map(Number),p=w.map(x=>x*100),e=v=>(v.reduce((s,x,i)=>s+Math.abs(x-T[i]),0)/5).toFixed(1),a=e(d),b=e(p);
  $('e1').textContent=a;$('e2').textContent=b;$('cr').textContent=Math.max(0,(L-5)/4/1.12).toFixed(2);
- $('verdict').textContent=+a===+b?'A tie between the two methods':+b<+a?'Pairs got you closer':'Points got you closer';
+ $('verdict').textContent=+a===+b?'A tie between the two methods':+b<+a?'Method 2 (two at a time) came closer':'Method 1 (all at once) came closer';
  $('tb').innerHTML=N.map((n,i)=>`<tr><td>${n}</td><td>${T[i]}</td><td>${+d[i].toFixed(1)}</td><td>${p[i].toFixed(1)}</td></tr>`).join('')}
 function draw(){
  [1,2,3].forEach(i=>$('s'+i).hidden=i!==S.step);$('all').style.display=S.step===2?'none':'';N.forEach((n,i)=>$('d'+i).value=S.D[i]);total();
- if(S.step===2){const[a,b]=P[S.k];$('prog').textContent=`Step 2. Pair ${S.k+1} of ${P.length}`;$('pair').innerHTML=circ(a,130)+circ(b,350);$('pair').setAttribute('aria-label',`Circles ${N[a]} and ${N[b]}`);$('sl').value=S.J[S.k];$('next').textContent=S.k===P.length-1?'See results':'Next pair';say()}
+ if(S.step===2){const[a,b]=P[S.k];$('prog').textContent=`Method 2 · Two at a time (pair ${S.k+1} of ${P.length})`;$('pair').innerHTML=circ(a,130)+circ(b,350);$('pair').setAttribute('aria-label',`Circles ${N[a]} and ${N[b]}`);$('sl').value=S.J[S.k];$('next').textContent=S.k===P.length-1?'See results':'Next pair';say()}
  if(S.step===3)results()}
 $('inputs').addEventListener('input',()=>{S.D=N.map((n,i)=>$('d'+i).value);$('err').textContent='';total()});
 $('sl').addEventListener('input',()=>{S.J[S.k]=+$('sl').value;say()});
